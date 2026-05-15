@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>简约单词本</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: #f6f7f9;
+            padding: 16px;
+            max-width: 100%;
+            min-height: 100vh;
+        }
+        h2 {
+            text-align: center;
+            color: #222;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 6px 0;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #fff;
+            outline: none;
+        }
+        input:focus {
+            border-color: #36cba0;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #36cba0;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+        .word-item {
+            background: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            margin: 10px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .word {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111;
+        }
+        .mean {
+            font-size: 15px;
+            color: #666;
+            margin-top: 6px;
+        }
+        .del-btn {
+            background: #ff6b6b;
+            padding: 8px 12px;
+            font-size: 14px;
+            border-radius: 8px;
+            width: auto;
+            margin-top: 10px;
+        }
+        .title-line {
+            margin: 24px 0 10px;
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h2>我的单词本</h2>
+
+    <!-- 搜索框 -->
+    <input type="text" id="searchInput" placeholder="🔍 搜索单词 / 中文释义" oninput="renderList()">
+
+    <!-- 添加单词区域 -->
+    <input type="text" id="word" placeholder="输入英文单词">
+    <input type="text" id="mean" placeholder="输入中文释义">
+    <button onclick="addWord()">保存单词</button>
+
+    <div class="title-line">单词列表</div>
+    <div id="wordList"></div>
+
+    <script>
+        let words = JSON.parse(localStorage.getItem('myWords')) || [];
+
+        // 渲染列表 + 实时搜索
+        function renderList() {
+            const list = document.getElementById('wordList');
+            const kw = document.getElementById('searchInput').value.toLowerCase().trim();
+            list.innerHTML = '';
+
+            const filterWords = words.filter(item => 
+                item.word.toLowerCase().includes(kw) || item.mean.includes(kw)
+            );
+
+            filterWords.forEach(item => {
+                const idx = words.findIndex(w => w.word === item.word && w.mean === item.mean);
+                list.innerHTML += `
+                <div class="word-item">
+                    <div class="word">${item.word}</div>
+                    <div class="mean">${item.mean}</div>
+                    <button class="del-btn" onclick="deleteWord(${idx})">删除</button>
+                </div>
+                `;
+            });
+        }
+
+        // 添加单词
+        function addWord() {
+            const w = document.getElementById('word').value.trim();
+            const m = document.getElementById('mean').value.trim();
+            if (!w || !m) {
+                alert('请输入单词和释义');
+                return;
+            }
+            words.push({word:w, mean:m});
+            localStorage.setItem('myWords', JSON.stringify(words));
+            document.getElementById('word').value = '';
+            document.getElementById('mean').value = '';
+            renderList();
+        }
+
+        // 删除单词
+        function deleteWord(idx) {
+            words.splice(idx,1);
+            localStorage.setItem('myWords', JSON.stringify(words));
+            renderList();
+        }
+
+        // 初始化
+        renderList();
+    </script>
+</body>
+</html>
